@@ -1,0 +1,33 @@
+[project]
+name = "chipmm"
+version = "0.1.0"
+description = "A conditional markout study of semiconductor option trades"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=2.0,<3",
+    "pandas>=2.2,<3",
+    "pyarrow>=18,<25",
+    "scipy>=1.14,<2",
+    "tzdata>=2025.1",
+]
+
+[project.optional-dependencies]
+databento = ["databento>=0.53,<1"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.12,<1"]
+
+[project.scripts]
+chipmm = "chipmm.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = [".uv-cache"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
