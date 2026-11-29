@@ -1,14 +1,23 @@
-# Semiconductor options markouts
+# Semiconductor options research
 
-**Can moves in other chip stocks help an options market maker avoid bad trades without giving up volume?**
+**Can options prices in other chip stocks improve a forecast of the next change in a chip stock's implied volatility?**
 
-An options market maker loses money when it trades with someone who knows where the price is going next: it sells a call, and the stock rises. This project asks a narrow version of that question. If NVDA options are trading and AMD and AVGO just moved, does that move warn the maker before NVDA follows?
+The end-of-day study builds a comparable 30-day implied-volatility series for NVDA, AMD, AVGO and MU from historical call and put quotes. It compares a forecast using the stock's own volatility and the Nasdaq-100 volatility index against the same forecast with information from the other three chips. Each model is fitted on 2022–2024 and evaluated from January 2025 through June 2026.
 
-Two models score each bid and ask in NVDA, AMD and AVGO options. Both see the option quote, the stock and QQQ. The second also sees the last five minutes of returns in the other two chip stocks. Each model keeps the trades it scores best, and the test compares what the maker earned 30 seconds later on the trades kept, after a delta hedge in the stock and fees. Thresholds are set on earlier data and frozen before the test period.
+**Result: no.** Over 874 test forecasts, adding the peers changed mean absolute error by −0.006 vol points (95% interval −0.036 to +0.037). Both fitted models also lost to the simplest forecast, "no change": 2.43 vs 2.19 vol points. Relationships fitted on 2022–24 did not hold in 2025–26.
 
-**Status: the pipeline is tested, and the real-data run is next.** On a simulated tape with a hidden peer effect, the peer model finds it: **+2.61¢ per option share** at equal trade counts. On a simulated tape with no effect, it finds nothing: **−0.02¢**. This shows the test does not invent an edge. The real run uses Databento OPRA option trades and quotes for a 10-day pilot around the February 2025 NVIDIA and Broadcom earnings ([capture plan](docs/data.md), [research protocol](docs/method.md)).
+Run the study with free archival data. The [research note](docs/volatility.md) describes the filters, chronological split and limits.
 
-## Reproduce the demo
+```sh
+uv sync --locked
+uv run --locked python -m chipmm.volatility --download
+```
+
+## Intraday markout prototype
+
+The intraday experiment asks whether a market maker can use moves in peer stocks to improve the 30-second hedged markout of the trades it retains at comparable activity. On a fictional tape with a planted peer effect, the peer model adds **2.61¢ per option share** at equal trade counts. The same comparison yields **−0.02¢** when the effect is removed. The [data plan](docs/data.md) and [protocol](docs/method.md) specify the real trade and quote inputs needed to test this hypothesis.
+
+### Reproduce the simulated tape
 
 ```sh
 uv sync --locked --all-extras
